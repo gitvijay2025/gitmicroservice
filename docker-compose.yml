@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  # ================= USER SERVICE =================
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "5001:5001"
+    environment:
+      DB_HOST: host.docker.internal
+      DB_USER: root
+      DB_PASS: EDU23*EXM23
+      DB_NAME: ms_userdb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================= PRODUCT SERVICE =================
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    ports:
+      - "5002:5002"
+    environment:
+      DB_HOST: host.docker.internal
+      DB_USER: root
+      DB_PASS: EDU23*EXM23
+      DB_NAME: ms_productdb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================= ORDER SERVICE =================
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "5003:5003"
+    environment:
+      DB_HOST: host.docker.internal
+      DB_USER: root
+      DB_PASS: EDU23*EXM23
+      DB_NAME: ms_orderdb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================= API GATEWAY =================
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "4000:4000"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+
+  # ================= FRONTEND =================
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:5173"
+    environment:
+      VITE_API_URL: http://localhost:4000
+    depends_on:
+      - api-gateway
+
